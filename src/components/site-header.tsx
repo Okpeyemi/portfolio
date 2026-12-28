@@ -1,6 +1,10 @@
 "use client";
 
-import { Cancel01Icon, Menu01Icon } from "@hugeicons/core-free-icons";
+import {
+  Cancel01Icon,
+  Download01Icon,
+  Menu01Icon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -39,6 +43,23 @@ export function SiteHeader() {
         onClick={() => setOpen(false)}
         aria-hidden
       />
+
+      {/* Toujours visible, à gauche du bouton Menu. « download » demande au
+          navigateur d'enregistrer le fichier plutôt que de l'ouvrir. */}
+      <a
+        className="cv-link"
+        href={site.cv}
+        download
+        aria-label="Télécharger mon CV (PDF)"
+      >
+        <span>CV</span>
+        <HugeiconsIcon
+          icon={Download01Icon}
+          size={19}
+          strokeWidth={1.7}
+          aria-hidden
+        />
+      </a>
 
       <nav className="menu" data-open={open} aria-label="Navigation principale">
         <button

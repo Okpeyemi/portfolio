@@ -17,6 +17,10 @@ export const site = {
   description:
     "Maqsoud Tawaliou, ingénieur IA à Cotonou : systèmes agentiques, LLM et reconnaissance vocale pour les langues africaines.",
 
+  /** Le CV proposé au téléchargement. Le fichier est dans public/ ; sa
+   *  source et la façon de le refaire sont dans le dossier cv/. */
+  cv: "/cv-maqsoud-tawaliou.pdf",
+
   /** Mots-clés donnés aux moteurs de recherche. */
   keywords: [
     "Maqsoud Tawaliou",

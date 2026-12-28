@@ -171,6 +171,56 @@ body {
   }
 }
 
+/* Bouton « CV » : à gauche du bouton Menu, pour télécharger le CV depuis
+   n'importe quelle page. Bordé plutôt que plein, pour laisser la vedette
+   au bouton Menu. */
+.cv-link {
+  position: absolute;
+  top: var(--head-top);
+  right: calc(var(--pad) + 7rem + 0.5rem);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.6rem;
+  padding: 0 0.85rem 0 0.95rem;
+  border: 1px solid rgb(242 240 230 / 0.38);
+  border-radius: 0.55rem;
+  background: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 550;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.cv-link svg {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cv-link:is(:hover, :focus-visible) {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Même geste que partout : l'icône bouge au survol, ici vers le bas. */
+.cv-link:is(:hover, :focus-visible) svg {
+  transform: translateY(3px);
+}
+
+.cv-link:active svg {
+  transform: translateY(1px) scale(0.92);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-link,
+  .cv-link svg {
+    transition: none;
+  }
+}
+
 /* Liste des liens : grande, aérée, une ligne de 4 rem par lien. */
 .menu-links {
   position: relative;
@@ -270,8 +320,33 @@ body {
     --toggle-w: 6.2rem;
   }
 
+  .cv-link {
+    right: calc(var(--pad) + 6.2rem + 0.4rem);
+  }
+
   .menu-link {
     font-size: 2.2rem;
+  }
+}
+
+/* Téléphone : le bouton CV ne garde que son icône, pour ne pas toucher
+   le nom. */
+@media (max-width: 480px) {
+  .cv-link {
+    width: 2.6rem;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .cv-link span {
+    display: none;
+  }
+}
+
+/* Plus étroit encore : le nom rapetisse d'un cran. */
+@media (max-width: 340px) {
+  .site-name {
+    font-size: 0.92rem;
   }
 }
 

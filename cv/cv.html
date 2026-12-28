@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>CV — Maqsoud Tawaliou, ingénieur IA</title>
+    <meta name="author" content="Maqsoud Tawaliou" />
+    <!--
+      Source du CV. Pour le modifier : changer le texte ci-dessous, puis
+      lancer « bash cv/build.sh » pour refaire le PDF du site.
+      Le CV doit tenir sur une seule page A4.
+    -->
+    <style>
+      @font-face {
+        font-family: "Bricolage";
+        src: url("fonts/bricolage.woff2") format("woff2");
+        font-weight: 200 800;
+      }
+
+      @font-face {
+        font-family: "Figtree";
+        src: url("fonts/figtree.woff2") format("woff2");
+        font-weight: 300 900;
+      }
+
+      @page {
+        size: A4;
+        margin: 0;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      body {
+        /* Pas de hauteur fixe : si le contenu dépasse une page, le PDF en
+           compte deux, et le script de fabrication le signale. */
+        width: 210mm;
+        padding: 12mm 18mm 0;
+        background: #ffffff;
+        color: #3a3a3a;
+        font-family: "Figtree", sans-serif;
+        font-size: 8.9pt;
+        line-height: 1.4;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      ul {
+        list-style: none;
+      }
+
+      /* En-tête : le nom à gauche, les coordonnées à droite. */
+      header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10mm;
+      }
+
+      h1 {
+        color: #1c1c1c;
+        font-family: "Bricolage", sans-serif;
+        font-size: 29pt;
+        font-weight: 800;
+        font-variation-settings: "opsz" 96;
+        line-height: 0.94;
+        letter-spacing: -0.015em;
+        text-transform: uppercase;
+      }
+
+      .role {
+        margin-top: 3.2mm;
+        color: #1c1c1c;
+        font-size: 8.6pt;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .contact {
+        display: grid;
+        gap: 1.25mm;
+        padding-top: 1mm;
+        font-size: 8.6pt;
+      }
+
+      .contact li {
+        display: flex;
+        align-items: center;
+        gap: 2.6mm;
+      }
+
+      .contact svg {
+        flex: none;
+        width: 3.3mm;
+        height: 3.3mm;
+        color: #1c1c1c;
+      }
+
+      /* Une section : un filet fin sur toute la largeur, épaissi au début. */
+      section {
+        position: relative;
+        margin-top: 3.8mm;
+        padding-top: 3.8mm;
+        border-top: 0.25mm solid #b9b9b9;
+      }
+
+      section::before {
+        content: "";
+        position: absolute;
+        top: -0.45mm;
+        left: 0;
+        width: 9mm;
+        height: 0.65mm;
+        background: #1c1c1c;
+      }
+
+      h2 {
+        margin-bottom: 2.7mm;
+        color: #1c1c1c;
+        font-family: "Bricolage", sans-serif;
+        font-size: 10.2pt;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      /* Une ligne datée : la période à gauche, le contenu à droite. */
+      .entry {
+        display: grid;
+        grid-template-columns: 30mm minmax(0, 1fr);
+        gap: 0 2mm;
+      }
+
+      .entry + .entry {
+        margin-top: 2.5mm;
+      }
+
+      /* Dans les sections côte à côte, les périodes sont de simples années. */
+      .pair .entry {
+        grid-template-columns: 19mm minmax(0, 1fr);
+      }
+
+      .when {
+        color: #1c1c1c;
+        font-size: 8.5pt;
+        font-weight: 700;
+        line-height: 1.5;
+      }
+
+      h3 {
+        color: #1c1c1c;
+        font-size: 8.9pt;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        line-height: 1.35;
+        text-transform: uppercase;
+      }
+
+      .where {
+        color: #1c1c1c;
+        font-size: 8.6pt;
+        font-weight: 700;
+      }
+
+      .entry p:not(.when):not(.where) {
+        margin-top: 0.9mm;
+        text-align: justify;
+        hyphens: auto;
+      }
+
+      /* Deux sections côte à côte. */
+      .pair {
+        display: grid;
+        grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+        gap: 0 9mm;
+      }
+
+      .skills {
+        display: grid;
+        gap: 1.2mm;
+      }
+
+      .skills strong,
+      .projects strong {
+        color: #1c1c1c;
+        font-weight: 800;
+      }
+
+      .skills strong {
+        display: block;
+        font-size: 8.5pt;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+      }
+
+      .projects {
+        display: grid;
+        gap: 1.4mm;
+      }
+
+      .projects strong {
+        display: block;
+        font-size: 8.9pt;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+      }
+
+      .more {
+        margin-top: 1.8mm;
+        color: #1c1c1c;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Maqsoud<br />Tawaliou</h1>
+        <p class="role">Ingénieur IA</p>
+      </div>
+
+      <ul class="contact">
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 7 8.5 6 8.5-6" /></svg>
+          <a href="mailto:maqsoudt9@gmail.com">maqsoudt9@gmail.com</a>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z" /></svg>
+          <a href="https://maqsoudtawaliou.com">maqsoudtawaliou.com</a>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 10.500V17M8 7.200v.1M12 17v-3.600a2.2 2.2 0 0 1 4.4 0V17M12 10.500V17" /></svg>
+          <a href="https://www.linkedin.com/in/maqsoudtawaliou/">linkedin.com/in/maqsoudtawaliou</a>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4.5 4L8 16M16 8l4.5 4L16 16M13.5 5l-3 14" /></svg>
+          <a href="https://github.com/Okpeyemi">github.com/Okpeyemi</a>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.500a7 7 0 1 0-14 0C5 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+          Cotonou, Bénin
+        </li>
+      </ul>
+    </header>
+
+    <section>
+      <h2>À propos</h2>
+      <p style="text-align: justify">
+        Ingénieur IA à Cotonou, je construis des systèmes d'IA qui fonctionnent
+        en conditions réelles : des agents qui utilisent des outils, des
+        applications LLM et de la reconnaissance vocale pour les langues
+        africaines peu dotées. Agentic Engineer à l'ASIN et fondateur du média
+        Cohezi, j'ai obtenu une médaille d'argent Kaggle en sécurité des agents
+        IA et déployé une reconnaissance vocale hors ligne pour six langues
+        africaines.
+      </p>
+    </section>
+
+    <section>
+      <h2>Expérience</h2>
+
+      <div class="entry">
+        <p class="when">Depuis févr. 2026</p>
+        <div>
+          <h3>Agentic Engineer</h3>
+          <p class="where">
+            ASIN, Agence des Systèmes d'Information et du Numérique · Bénin
+          </p>
+          <p>
+            Agents LLM et automatisations pour des projets du secteur public.
+            Sur le projet Foncier Intelligent : lecture de levés topographiques
+            (PDF, images) par un modèle vision-langage, extraction des
+            coordonnées, validation des sorties, et architecture cible proposée
+            pour 2 000 analyses par jour.
+          </p>
+        </div>
+      </div>
+
+      <div class="entry">
+        <p class="when">Depuis août 2026</p>
+        <div>
+          <h3>Fondateur et rédacteur en chef</h3>
+          <p class="where">Cohezi · média francophone sur l'IA</p>
+          <p>
+            Trois numéros par semaine sur cohezi.io. Une chaîne de veille
+            automatisée repère les sujets, revérifie chaque source au moment
+            d'écrire et cite une à quatre sources par article.
+          </p>
+        </div>
+      </div>
+
+      <div class="entry">
+        <p class="when">2024 – 2025</p>
+        <div>
+          <h3>Ingénieur logiciel indépendant</h3>
+          <p class="where">Sèmè City Open Park · Bénin</p>
+          <p>
+            Maintenance en production, pendant un an, du système d'accueil des
+            visiteurs né d'un hackathon gagné : plus de 2 250 personnes
+            enregistrées, une entrée en 15 secondes en moyenne.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pair">
+      <div>
+        <h2>Formation</h2>
+
+        <div class="entry">
+          <p class="when">2024 – 2026</p>
+          <div>
+            <h3>Master professionnel IA &amp; Big Data</h3>
+            <p class="where">Epitech Bénin</p>
+          </div>
+        </div>
+
+        <div class="entry">
+          <p class="when">2023 – 2024</p>
+          <div>
+            <h3>Prépa Master en informatique</h3>
+            <p class="where">Epitech Bénin</p>
+          </div>
+        </div>
+
+        <div class="entry">
+          <p class="when">2019 – 2022</p>
+          <div>
+            <h3>Licence professionnelle, Génie Télécom et TIC</h3>
+            <p class="where">Université Catholique d'Afrique de l'Ouest</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2>Compétences</h2>
+        <ul class="skills">
+          <li>
+            <strong>IA</strong>
+            Agents LLM, RAG, modèles vision-langage, reconnaissance vocale (ASR)
+          </li>
+          <li>
+            <strong>Langages</strong>
+            Python, JavaScript, PHP, Elixir, R
+          </li>
+          <li>
+            <strong>Frameworks</strong>
+            Next.js, NestJS, React, Symfony, Vue.js
+          </li>
+          <li>
+            <strong>Outils et données</strong>
+            Docker, Git, Azure DevOps, OpenTelemetry, PostgreSQL / PostGIS,
+            MySQL
+          </li>
+          <li>
+            <strong>Langues</strong>
+            Français, anglais, yoruba, fon
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="pair">
+      <div>
+        <h2>Distinctions</h2>
+
+        <div class="entry">
+          <p class="when">2026</p>
+          <div>
+            <h3>AI Agent Security · Kaggle</h3>
+            <p class="where">Médaille d'argent, 140ᵉ sur 4 186 équipes</p>
+          </div>
+        </div>
+
+        <div class="entry">
+          <p class="when">2026</p>
+          <div>
+            <h3>Google WAXAL ASR Challenge · Zindi</h3>
+            <p class="where">34ᵉ sur 239 équipes, dans les 25 % de tête</p>
+          </div>
+        </div>
+
+        <div class="entry">
+          <p class="when">2026</p>
+          <div>
+            <h3>AfriVoices East Africa ASR · Kaggle</h3>
+            <p class="where">6ᵉ sur 26, six langues, hors ligne</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2>Projets</h2>
+        <ul class="projects">
+          <li>
+            <strong>Baobab ASR</strong>
+            Reconnaissance vocale hors ligne pour six langues d'Afrique de
+            l'Est, sur un ordinateur ordinaire.
+          </li>
+          <li>
+            <strong>Cohezi</strong>
+            Média francophone sur l'IA, alimenté par une veille automatisée
+            qui vérifie ses sources.
+          </li>
+          <li>
+            <strong>Negoce AI</strong>
+            Assistant IA pour préparer une négociation commerciale (Next.js,
+            Supabase).
+          </li>
+        </ul>
+        <p class="more">
+          Tous les projets :
+          <a href="https://maqsoudtawaliou.com/projets">maqsoudtawaliou.com/projets</a>
+        </p>
+      </div>
+    </section>
+  </body>
+</html>
