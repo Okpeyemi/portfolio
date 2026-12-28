@@ -1,0 +1,1969 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #000000;
+  --paper: #f2f0e6;
+  --paper-dim: rgb(242 240 230 / 0.62);
+
+  /* Marge latérale et hauteur de l'en-tête, communes à toutes les pages. */
+  --pad: clamp(1.25rem, 3.4vw, 4rem);
+  --head-top: clamp(0.9rem, 2.3vh, 1.5rem);
+  /* Distance entre la flèche « page suivante » et le bas de la page. */
+  --next-bottom: clamp(0.9rem, 2.4vh, 1.6rem);
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --font-display: var(--font-bricolage), "Arial Black", sans-serif;
+  --font-text: var(--font-figtree), system-ui, sans-serif;
+}
+
+html {
+  background: var(--ink);
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* --- En-tête --------------------------------------------------------- */
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  height: 0;
+}
+
+/* Un voile sombre derrière le nom et le bouton. Il n'apparaît que lorsque
+   la page a défilé, pour que le texte ne passe pas sous l'en-tête. Sans
+   défilement, il reste invisible. */
+.site-header::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: calc(var(--head-top) + 5.4rem);
+  background: linear-gradient(var(--ink) 52%, transparent);
+  pointer-events: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .site-header::before {
+    opacity: 0;
+    animation: head-veil linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 4rem;
+  }
+}
+
+@keyframes head-veil {
+  to {
+    opacity: 1;
+  }
+}
+
+.site-name {
+  position: absolute;
+  top: calc(var(--head-top) + 0.5rem);
+  left: var(--pad);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* Le bouton et le panneau sont un seul bloc : fermé, il est rogné à la
+   taille du bouton ; ouvert, le rognage se retire. */
+.menu {
+  --toggle-w: 7rem;
+  --toggle-h: 2.6rem;
+  position: absolute;
+  top: var(--head-top);
+  right: var(--pad);
+  z-index: 2;
+  width: min(21.5rem, calc(100vw - 2 * var(--pad)));
+  border-radius: 0.55rem;
+  background: var(--paper);
+  color: var(--ink);
+  clip-path: inset(
+    0 0 calc(100% - var(--toggle-h)) calc(100% - var(--toggle-w)) round 0.55rem
+  );
+  transition: clip-path 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.menu[data-open="true"] {
+  clip-path: inset(0 round 0.55rem);
+}
+
+.menu-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: var(--toggle-w);
+  height: var(--toggle-h);
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+/* Survol du bouton. Fermé : les trois traits se décalent, celui du haut
+   vers la droite, celui du bas vers la gauche. Ouvert : la croix pivote
+   d'un quart de tour. À l'appui, le bouton s'enfonce légèrement. */
+.menu-toggle span,
+.menu-toggle svg,
+.menu-toggle svg path {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.menu-toggle[aria-expanded="false"]:is(:hover, :focus-visible)
+  svg
+  path:first-child {
+  transform: translateX(3px);
+}
+
+.menu-toggle[aria-expanded="false"]:is(:hover, :focus-visible)
+  svg
+  path:last-child {
+  transform: translateX(-3px);
+}
+
+.menu-toggle[aria-expanded="true"]:is(:hover, :focus-visible) svg {
+  transform: rotate(90deg);
+}
+
+.menu-toggle:is(:hover, :focus-visible) span {
+  transform: translateX(-2px);
+}
+
+.menu-toggle:active span,
+.menu-toggle:active svg {
+  transform: scale(0.92);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-toggle span,
+  .menu-toggle svg,
+  .menu-toggle svg path {
+    transition: none;
+  }
+}
+
+/* Liste des liens : grande, aérée, une ligne de 4 rem par lien. */
+.menu-links {
+  position: relative;
+  display: grid;
+  padding: 1.9rem 1.25rem 1.75rem;
+}
+
+.menu-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0.7rem 1rem;
+  border-radius: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+/* Page affichée : un point à droite du lien. */
+.menu-dot {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-left: auto;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+}
+
+.menu-link[aria-current="page"] .menu-dot {
+  opacity: 1;
+}
+
+/* Survol : une flèche entre par la gauche et pousse le mot. */
+.menu-arrow {
+  position: absolute;
+  left: 1rem;
+  display: flex;
+  opacity: 0;
+  transform: translateX(-0.5em);
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.25s;
+}
+
+.menu-arrow svg {
+  width: 0.8em;
+  height: 0.8em;
+}
+
+.menu-label {
+  display: block;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.menu-link:is(:hover, :focus-visible) .menu-label {
+  transform: translateX(1.05em);
+}
+
+.menu-link:is(:hover, :focus-visible) .menu-arrow {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-arrow,
+  .menu-label {
+    transition: none;
+  }
+}
+
+.menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: rgb(0 0 0 / 0.6);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+
+.menu-scrim[data-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Très petit téléphone : le nom et le bouton se serrent pour ne pas se
+   toucher, et les liens du menu rapetissent un peu. */
+@media (max-width: 360px) {
+  .site-name {
+    font-size: 1.05rem;
+  }
+
+  .menu {
+    --toggle-w: 6.2rem;
+  }
+
+  .menu-link {
+    font-size: 2.2rem;
+  }
+}
+
+/* Écran peu haut : la liste du menu se resserre pour tenir en entier. */
+@media (max-height: 520px) {
+  .menu-links {
+    padding-block: 0.9rem 0.8rem;
+  }
+
+  .menu-link {
+    padding-block: 0.4rem;
+    font-size: 1.9rem;
+  }
+}
+
+/* --- Bouton d'action : l'icône soudée au texte, qui s'étire au survol - */
+
+.action {
+  --action-h: 2.6rem;
+  /* De combien le carré de l'icône s'écarte au survol. */
+  --action-pull: 0.6rem;
+
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  grid-template-columns: var(--action-h) auto;
+  height: var(--action-h);
+  color: var(--action-fg, var(--ink));
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 550;
+  pointer-events: auto;
+}
+
+/* Variante sombre, pour un fond clair. */
+.action-ink {
+  --action-bg: var(--ink);
+  --action-fg: var(--paper);
+}
+
+/* La forme, sous le contenu. Elle seule reçoit le filtre « matière ». */
+.action-shape {
+  position: relative;
+  display: grid;
+  grid-area: 1 / 1 / 2 / 3;
+  grid-template-columns: subgrid;
+  filter: url("#action-goo");
+}
+
+.action-shape-icon,
+.action-shape-label,
+.action-shape-neck {
+  background: var(--action-bg, var(--paper));
+}
+
+/* Coins intérieurs plus ronds : ils creusent la petite encoche qui marque
+   la jonction entre le carré et le texte. */
+.action-shape-icon {
+  grid-column: 1;
+  border-radius: 0.6rem 1rem 1rem 0.6rem;
+}
+
+.action-shape-label {
+  grid-column: 2;
+  border-radius: 1rem 0.6rem 0.6rem 1rem;
+}
+
+/* Le pont : caché derrière la jonction au repos, il apparaît quand le
+   carré s'écarte et garde les deux blocs reliés. */
+.action-shape-neck {
+  position: absolute;
+  top: 34%;
+  bottom: 34%;
+  left: calc(var(--action-h) - var(--action-pull) - 0.5rem);
+  width: calc(var(--action-pull) + 1rem);
+}
+
+.action-icon,
+.action-label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-icon {
+  grid-area: 1 / 1;
+}
+
+.action-label {
+  grid-area: 1 / 2;
+  padding: 0 1.05rem 0 0.95rem;
+}
+
+.action-shape-icon,
+.action-icon,
+.action-shape-label,
+.action-label {
+  transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.action:is(:hover, :focus-visible) :is(.action-shape-icon, .action-icon) {
+  transform: translateX(calc(-1 * var(--action-pull)));
+}
+
+.action:active :is(.action-shape-icon, .action-icon) {
+  transform: translateX(calc(-0.4 * var(--action-pull)));
+}
+
+/* Variante compacte, pour les listes. */
+.action-small {
+  --action-h: 2.2rem;
+  --action-pull: 0.5rem;
+
+  font-size: 0.85rem;
+}
+
+button.action {
+  cursor: pointer;
+}
+
+.action-goo {
+  position: absolute;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action-shape-icon,
+  .action-icon,
+  .action-shape-label,
+  .action-label {
+    transition: none;
+  }
+}
+
+/* --- Accueil : tout tient dans un écran ------------------------------- */
+
+.hero {
+  /* Deux contraintes à la fois : la largeur et la hauteur de l'écran. La
+     plus petite des deux gagne, donc rien ne déborde. */
+  --word: min(14vw, 24vh);
+
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Ciel étoilé, derrière le texte. */
+.hero-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Bloc de texte, centré dans l'écran dans les deux sens. */
+.hero-type {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem var(--pad) 3rem;
+  font-size: var(--word);
+  text-align: center;
+}
+
+.hero-word {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1em;
+  font-weight: 800;
+  font-variation-settings: "opsz" 96;
+  line-height: 0.84;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+.hero-tagline {
+  max-width: 40ch;
+  margin-top: 0.36em;
+  font-size: clamp(0.95rem, 0.12em, 2.1rem);
+  line-height: 1.32;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+
+.hero-foot {
+  position: absolute;
+  right: var(--pad);
+  bottom: clamp(0.9rem, 2.4vh, 1.6rem);
+  left: var(--pad);
+  z-index: 20;
+  display: flex;
+  justify-content: flex-start;
+  gap: 1rem;
+  color: var(--paper-dim);
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+
+.hero-foot p {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-word {
+    animation: word-rise 1s cubic-bezier(0.16, 0.84, 0.24, 1) both;
+  }
+
+  .hero-word + .hero-word {
+    animation-delay: 0.1s;
+  }
+
+  .hero-tagline,
+  .hero-foot {
+    animation: fade-in 0.9s ease-out 0.7s both;
+  }
+}
+
+@keyframes word-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.16em);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Écran plus haut que large : les mots suivent surtout la largeur. */
+@media (max-aspect-ratio: 1/1) {
+  .hero {
+    --word: min(22vw, 16vh);
+  }
+
+  .hero-tagline {
+    max-width: 24ch;
+    font-size: 1rem;
+  }
+}
+
+/* --- Projets : un carrousel, un projet à la fois, dans un écran ------- */
+
+.works {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.works-title {
+  position: absolute;
+  top: clamp(4.4rem, 11vh, 6rem);
+  left: var(--pad);
+  z-index: 20;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 4.6vw, 4.4rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  pointer-events: none;
+}
+
+.works-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  cursor: grab;
+  touch-action: none;
+}
+
+.works-scene:active {
+  cursor: grabbing;
+}
+
+/* Titre, étiquettes et résumé du projet affiché, en bas à droite. */
+.works-info {
+  position: absolute;
+  right: var(--pad);
+  bottom: clamp(1.6rem, 5vh, 3rem);
+  z-index: 20;
+  display: grid;
+  gap: 0.85rem;
+  width: min(42rem, 42vw);
+  pointer-events: none;
+}
+
+.works-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.works-head h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.works-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.works-tags li {
+  padding: 0.22rem 0.6rem;
+  border-radius: 0.35rem;
+  background: rgb(242 240 230 / 0.12);
+  font-size: 0.82rem;
+}
+
+.works-summary {
+  max-width: 64ch;
+  color: rgb(242 240 230 / 0.84);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* Flèches et compteur, en bas à gauche. */
+.works-nav {
+  position: absolute;
+  bottom: clamp(1.6rem, 5vh, 3rem);
+  left: var(--pad);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.works-nav button {
+  display: grid;
+  width: 2.6rem;
+  height: 2.6rem;
+  place-items: center;
+  border: 1px solid rgb(242 240 230 / 0.32);
+  border-radius: 0.55rem;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.works-nav button:is(:hover, :focus-visible) {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.works-count {
+  min-width: 3ch;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.works-count span {
+  color: var(--paper-dim);
+}
+
+/* Le texte glisse à chaque changement de projet, pas à l'ouverture. */
+@media (prefers-reduced-motion: no-preference) {
+  .works-info[data-moved="true"] {
+    animation: works-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@keyframes works-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+
+/* Écran plus haut que large : le texte passe sous le carrousel, sur toute
+   la largeur, et les flèches remontent au-dessus de lui. */
+@media (max-aspect-ratio: 1/1) {
+  .works-info {
+    right: var(--pad);
+    left: var(--pad);
+    width: auto;
+  }
+
+  .works-head {
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+  }
+
+  .works-info {
+    bottom: calc(var(--next-bottom) + 3.3rem);
+    gap: 0.7rem;
+  }
+
+  .works-head h2 {
+    font-size: clamp(1.5rem, 7.4vw, 1.9rem);
+  }
+
+  /* Le résumé est limité à quelques lignes : la suite est dans la fiche. */
+  .works-summary {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+  }
+
+  .works-nav {
+    top: clamp(4.6rem, 11vh, 6rem);
+    right: var(--pad);
+    bottom: auto;
+    left: auto;
+  }
+}
+
+/* Téléphone peu haut (barres du navigateur affichées) : le résumé raccourcit
+   pour laisser la carte respirer. */
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .works-summary {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}
+
+/* Téléphone tenu à l'horizontale : trop peu de hauteur pour le résumé. Il
+   reste le nom, le bouton et les étiquettes ; la suite est dans la fiche. */
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  .works-summary {
+    display: none;
+  }
+
+  .works-info,
+  .works-nav {
+    bottom: 1.1rem;
+  }
+
+  .works-head h2 {
+    font-size: 1.6rem;
+  }
+}
+
+/* --- Fiche d'un projet : une page longue, qui défile ----------------- */
+
+.sheet {
+  --sheet: min(72rem, 100% - 2 * var(--pad));
+
+  display: grid;
+  justify-items: center;
+  padding: clamp(4.6rem, 11vh, 6rem) 0 calc(var(--next-bottom) + 5rem);
+}
+
+.sheet > * {
+  width: var(--sheet);
+}
+
+/* Barre de lecture. Elle suit le défilement sans script, là où le
+   navigateur le permet ; ailleurs elle n'apparaît pas. */
+.sheet-progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .sheet-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    display: block;
+    width: 100%;
+    height: 3px;
+    background: var(--paper);
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: sheet-read linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes sheet-read {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.sheet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.sheet-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+
+/* Même geste que partout : la flèche bouge au survol. */
+.sheet-back svg,
+.sheet-up svg {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sheet-back:is(:hover, :focus-visible) svg {
+  transform: translateX(-4px);
+}
+
+/* L'affiche : la carte du carrousel, en grand. */
+.sheet-poster {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 1.5rem;
+  min-height: min(34rem, 62vh);
+  padding: clamp(1.4rem, 3.4vw, 3rem);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.sheet-poster-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  color: rgb(0 0 0 / 0.6);
+  font-size: clamp(0.9rem, 1.3vw, 1.15rem);
+}
+
+.sheet-poster-row strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.sheet-poster-foot {
+  padding-top: 1.1rem;
+  border-top: 2px solid var(--ink);
+  color: var(--ink);
+}
+
+.sheet-poster-main {
+  align-self: center;
+}
+
+.sheet-poster-main h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 9.4vw, 9.5rem);
+  font-weight: 800;
+  font-variation-settings: "opsz" 96;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.sheet-poster-main p {
+  max-width: 30ch;
+  margin-top: 0.9rem;
+  color: rgb(0 0 0 / 0.6);
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2.4vw, 2.2rem);
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.sheet-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem 2rem;
+  margin-top: 1.5rem;
+  color: var(--paper-dim);
+  font-size: 0.95rem;
+}
+
+/* Accroche et résumé à gauche, volets à droite. */
+.sheet-body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  margin-top: clamp(3rem, 8vh, 5.5rem);
+}
+
+.sheet-intro {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+}
+
+.sheet-intro h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 2.8vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.sheet-intro p {
+  max-width: 52ch;
+  color: rgb(242 240 230 / 0.84);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.sheet-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+
+.sheet-accordion {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.sheet-accordion details {
+  border: 1px solid rgb(242 240 230 / 0.28);
+  border-radius: 0.55rem;
+}
+
+.sheet-accordion summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.05rem 1.3rem;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  list-style: none;
+}
+
+.sheet-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.sheet-accordion details p {
+  max-width: 60ch;
+  padding: 0 1.3rem 1.25rem;
+  color: rgb(242 240 230 / 0.8);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+/* Un plus quand le volet est fermé, un moins quand il est ouvert. */
+.sheet-plus,
+.sheet-minus {
+  display: flex;
+}
+
+.sheet-accordion details[open] .sheet-plus,
+.sheet-accordion details:not([open]) .sheet-minus {
+  display: none;
+}
+
+/* Ouverture en douceur, là où le navigateur sait animer une hauteur. */
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-accordion {
+    interpolate-size: allow-keywords;
+  }
+
+  .sheet-accordion details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+      content-visibility 0.35s allow-discrete;
+  }
+
+  .sheet-accordion details[open]::details-content {
+    height: auto;
+  }
+
+  .sheet-poster {
+    animation: works-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+.sheet-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 2rem;
+  margin-top: clamp(3rem, 8vh, 5.5rem);
+  padding-top: 2rem;
+  border-top: 1px solid rgb(242 240 230 / 0.28);
+}
+
+.sheet-figures p {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.sheet-figures strong {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 6vw, 5.4rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+.sheet-figures span {
+  max-width: 24ch;
+  color: var(--paper-dim);
+  line-height: 1.4;
+}
+
+.sheet-next {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: clamp(5rem, 16vh, 10rem);
+}
+
+.sheet-next-label {
+  color: var(--paper-dim);
+  font-size: 0.95rem;
+}
+
+.sheet-next-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.sheet-next-name {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 8.4vw, 8rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+.sheet-up {
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  gap: 0.5rem;
+  margin-top: clamp(2.5rem, 7vh, 5rem);
+  color: var(--paper-dim);
+  font-size: 0.9rem;
+}
+
+.sheet-up:is(:hover, :focus-visible) svg {
+  transform: translateY(-4px);
+}
+
+@media (max-width: 800px) {
+  .sheet-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- À propos -------------------------------------------------------- */
+
+.about {
+  --about-gap: clamp(2.5rem, 6vw, 7rem);
+
+  /* Repère du portrait, qui se glisse derrière le texte. */
+  position: relative;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: var(--about-gap);
+  align-items: start;
+  min-height: 100dvh;
+  padding: clamp(4.6rem, 11vh, 6rem) var(--pad) 1.5rem;
+}
+
+.about-name {
+  font-family: var(--font-display);
+  /* La hauteur de l'écran compte aussi : sur un grand écran, le nom, le
+     texte et la transcription tiennent sans défilement. */
+  font-size: clamp(3.2rem, min(7.6vw, 15vh), 11rem);
+  font-weight: 800;
+  font-variation-settings: "opsz" 96;
+  line-height: 0.84;
+  letter-spacing: -0.04em;
+}
+
+.about-name span {
+  display: block;
+}
+
+/* La seconde ligne est décalée, et le texte s'aligne sur elle. */
+.about-name span + span,
+.about-text {
+  margin-left: clamp(0rem, 6vw, 7rem);
+}
+
+.about-text {
+  display: grid;
+  justify-items: start;
+  gap: 0.85rem;
+  /* Sur un écran moins large, le texte se resserre pour laisser le milieu
+     au portrait. */
+  max-width: min(52ch, 34vw);
+  margin-top: clamp(1.2rem, 3vh, 2rem);
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.about-text > p {
+  color: rgb(242 240 230 / 0.88);
+}
+
+.about-text .action {
+  margin-top: 0.5rem;
+}
+
+/* La transcription : une phrase qui s'écrit mot à mot. */
+.transcript {
+  display: grid;
+  gap: 0.7rem;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 1rem 1.2rem 1.15rem;
+  border: 1px solid rgb(242 240 230 / 0.28);
+  border-radius: 0.55rem;
+}
+
+.transcript-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--paper-dim);
+  font-size: 0.82rem;
+}
+
+.transcript-head button {
+  display: grid;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin-left: auto;
+  place-items: center;
+  border-radius: 0.4rem;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.transcript-head button:is(:hover, :focus-visible) {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Cinq barres qui bougent tant que la voix « parle ». */
+.transcript-bars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 1rem;
+}
+
+.transcript-bars i {
+  width: 2px;
+  height: 20%;
+  border-radius: 1px;
+  background: var(--paper);
+}
+
+.transcript[data-listening="true"] .transcript-bars i {
+  animation: transcript-bar 0.7s ease-in-out infinite alternate;
+}
+
+.transcript-bars i:nth-child(2) {
+  animation-delay: -0.45s;
+}
+
+.transcript-bars i:nth-child(3) {
+  animation-delay: -0.2s;
+}
+
+.transcript-bars i:nth-child(4) {
+  animation-delay: -0.6s;
+}
+
+.transcript-bars i:nth-child(5) {
+  animation-delay: -0.3s;
+}
+
+@keyframes transcript-bar {
+  to {
+    height: 100%;
+  }
+}
+
+.transcript-text {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.7vw, 1.45rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.transcript-text span {
+  transition: opacity 0.25s;
+}
+
+.transcript-text span[data-state="hidden"] {
+  opacity: 0;
+}
+
+.transcript-text span[data-state="new"] {
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transcript-text span {
+    opacity: 1 !important;
+    transition: none;
+  }
+
+  .transcript-bars i {
+    animation: none !important;
+  }
+}
+
+/* Colonne de droite : parcours et compétitions. */
+.about-side {
+  display: grid;
+  gap: 2rem;
+  padding-top: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+.about-side h2 {
+  margin-bottom: 0.4rem;
+  color: var(--paper-dim);
+  font-size: 0.9rem;
+}
+
+.about-list li {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid rgb(242 240 230 / 0.2);
+}
+
+.about-dates {
+  align-self: start;
+  color: var(--paper-dim);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.about-list h3 {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.about-place {
+  margin-top: 0.15rem;
+  font-size: 0.95rem;
+}
+
+.about-note {
+  margin-top: 0.2rem;
+  color: var(--paper-dim);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+/* Le certificat, affiché en grand par-dessus la page. */
+.cert-dialog {
+  max-width: min(70rem, 94vw);
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: var(--paper);
+}
+
+.cert-dialog::backdrop {
+  background: rgb(0 0 0 / 0.84);
+}
+
+.cert-dialog figure {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.cert-dialog img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 78dvh;
+  margin-inline: auto;
+  border-radius: 0.4rem;
+  background: #ffffff;
+}
+
+.cert-dialog figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--paper-dim);
+  font-size: 0.92rem;
+}
+
+.cert-close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.6rem;
+  height: 2.6rem;
+  padding: 0 1rem;
+  border-radius: 0.55rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.cert-close svg {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cert-close:is(:hover, :focus-visible) svg {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cert-dialog[open] {
+    animation: works-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@media (max-width: 900px) {
+  .about {
+    grid-template-columns: 1fr;
+    padding-bottom: calc(var(--next-bottom) + 5.5rem);
+  }
+
+  .about-list li {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+
+  .about-list .action {
+    justify-self: start;
+  }
+}
+
+/* --- Services : un accordéon horizontal, dans un écran ---------------- */
+
+.services {
+  height: 100dvh;
+  padding: clamp(4.4rem, 10.5vh, 5.6rem) var(--pad)
+    calc(var(--next-bottom) + 4.6rem);
+  overflow: hidden;
+}
+
+.services-rail {
+  --tab-w: clamp(4.6rem, 8.6vw, 8.6rem);
+  --line: rgb(242 240 230 / 0.22);
+
+  display: flex;
+  height: 100%;
+  border-left: 1px solid var(--line);
+}
+
+/* Une colonne. Fermée, elle a la largeur de son onglet ; ouverte, elle
+   prend toute la place qui reste. */
+.service {
+  display: flex;
+  flex: 0 1 var(--tab-w);
+  min-width: 0;
+  overflow: hidden;
+  border-right: 1px solid var(--line);
+  transition: flex-grow 0.65s cubic-bezier(0.3, 0.8, 0.2, 1);
+}
+
+.service[data-open="true"] {
+  flex-grow: 1;
+}
+
+/* L'onglet : le titre couché, qui se lit de bas en haut. */
+.service-tab {
+  display: flex;
+  flex: 0 0 var(--tab-w);
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(1rem, 3vh, 1.6rem) 0;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  cursor: pointer;
+}
+
+.service-title {
+  color: rgb(242 240 230 / 0.5);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.9vw, 2.9rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  transition: color 0.35s;
+}
+
+.service-tab:is(:hover, :focus-visible) .service-title,
+.service[data-open="true"] .service-title {
+  color: var(--paper);
+}
+
+.service-num {
+  font-size: 1rem;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+.service[data-open="true"] .service-num {
+  opacity: 1;
+}
+
+.service-panel {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: clamp(0.8rem, 2.4vh, 1.2rem) clamp(0.8rem, 1.4vw, 1.2rem)
+    clamp(0.8rem, 2.4vh, 1.2rem) 0;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.service[data-open="true"] .service-panel {
+  opacity: 1;
+  transition: opacity 0.45s 0.3s;
+}
+
+/* La carte : une affiche claire, comme celles des projets. Sa largeur
+   minimale évite que le texte se recompose pendant que la colonne s'ouvre. */
+.service-card {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 1.5rem;
+  min-width: min(38rem, 62vw);
+  height: 100%;
+  padding: clamp(1.3rem, 2.6vw, 2.6rem);
+  border-radius: 0.7rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.service-card-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  color: rgb(0 0 0 / 0.6);
+  font-size: clamp(0.9rem, 1.2vw, 1.1rem);
+}
+
+.service-card-row strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.service-card-main {
+  display: grid;
+  align-content: center;
+  gap: clamp(0.9rem, 2.4vh, 1.5rem);
+}
+
+.service-card-main h2 {
+  max-width: 17ch;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, min(4.6vw, 8.4vh), 5rem);
+  font-weight: 800;
+  font-variation-settings: "opsz" 96;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.service-card-main p {
+  max-width: 34ch;
+  color: rgb(0 0 0 / 0.62);
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 1.7vw, 1.6rem);
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.service-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.service-tags li {
+  padding: 0.22rem 0.65rem;
+  border: 1px solid rgb(0 0 0 / 0.3);
+  border-radius: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.service-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem 1.5rem;
+  padding-top: 1.1rem;
+  border-top: 2px solid var(--ink);
+  font-size: clamp(0.92rem, 1.2vw, 1.08rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service,
+  .service-panel,
+  .service[data-open="true"] .service-panel {
+    transition: none;
+  }
+}
+
+/* Écran étroit : les colonnes deviennent des lignes, l'accordéon s'ouvre
+   vers le bas et la page défile. Même chose sur un écran peu haut, où
+   une carte ne tiendrait pas en hauteur. */
+@media (max-width: 800px), (max-height: 520px) {
+  .services {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .services-rail {
+    flex-direction: column;
+    height: auto;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .service {
+    flex: none;
+    flex-direction: column;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .service-tab {
+    flex: none;
+    padding: 1rem 0;
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+
+  .service-panel {
+    padding: 0 0 1rem;
+  }
+
+  .service[data-open="false"] .service-panel {
+    display: none;
+  }
+
+  .service-card {
+    min-width: 0;
+    height: auto;
+  }
+}
+
+/* --- Contact : tout tient dans un écran ------------------------------- */
+
+.contact {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  gap: clamp(2.5rem, 6vw, 7rem);
+  align-items: center;
+  min-height: 100dvh;
+  padding: clamp(5rem, 12vh, 6.5rem) var(--pad) clamp(2rem, 6vh, 3.5rem);
+}
+
+.contact-main,
+.contact-side {
+  position: relative;
+  z-index: 10;
+}
+
+.contact-main {
+  display: grid;
+  justify-items: start;
+  gap: clamp(1rem, 2.6vh, 1.6rem);
+}
+
+.contact-intro {
+  color: var(--paper-dim);
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+}
+
+.contact-headline {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, min(8vw, 15vh), 9rem);
+  font-weight: 800;
+  font-variation-settings: "opsz" 96;
+  line-height: 0.88;
+  letter-spacing: -0.04em;
+}
+
+.contact-headline span {
+  display: block;
+  white-space: nowrap;
+}
+
+.contact-text {
+  max-width: 46ch;
+  color: rgb(242 240 230 / 0.88);
+  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+  line-height: 1.5;
+}
+
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  margin-top: 0.4rem;
+}
+
+.contact-place {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--paper-dim);
+  font-size: 0.9rem;
+}
+
+.contact-side h2 {
+  margin-bottom: 0.4rem;
+  color: var(--paper-dim);
+  font-size: 0.9rem;
+}
+
+.contact-side a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.95rem 0;
+  border-top: 1px solid rgb(242 240 230 / 0.2);
+}
+
+.contact-side li:last-child a {
+  border-bottom: 1px solid rgb(242 240 230 / 0.2);
+}
+
+.contact-link-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2vw, 1.8rem);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.contact-link-handle {
+  color: var(--paper-dim);
+  font-size: 0.95rem;
+}
+
+/* Même geste que partout : la flèche bouge au survol. */
+.contact-side svg {
+  align-self: center;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.contact-side a:is(:hover, :focus-visible) svg {
+  transform: translate(3px, -3px);
+}
+
+@media (max-width: 900px) {
+  .contact {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 2.2rem;
+    padding-top: clamp(4.8rem, 11vh, 6rem);
+    padding-bottom: calc(var(--next-bottom) + 5.5rem);
+  }
+
+  /* Le titre suit la largeur, pour que chaque ligne tienne sans se couper. */
+  .contact-headline {
+    font-size: clamp(2.1rem, 11.4vw, 5.5rem);
+  }
+}
+
+/* --- Page introuvable -------------------------------------------------- */
+
+.placeholder {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 1.25rem;
+  min-height: 100dvh;
+  padding: 6rem var(--pad) 3rem;
+}
+
+.placeholder h1 {
+  max-width: 16ch;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 6vw, 5rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.placeholder p {
+  max-width: 44ch;
+  color: var(--paper-dim);
+  line-height: 1.5;
+}
+
+/* --- Transitions entre les pages -------------------------------------- */
+
+/* L'enveloppe de chaque page. Son fond opaque évite de voir l'ancienne
+   page à travers la nouvelle pendant le passage. */
+.page {
+  position: relative;
+  min-height: 100dvh;
+  background: var(--ink);
+}
+
+/* L'en-tête ne bouge pas : il reste au-dessus de la page qui change. */
+.site-header {
+  view-transition-name: site-header;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(site-header) {
+  z-index: 100;
+  animation: none;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* Le passage d'une page à l'autre : l'ancienne page s'assombrit, une
+   feuille claire balaie l'écran de bas en haut, et la nouvelle page la
+   suit de près. */
+::view-transition-old(.page-out) {
+  animation: 560ms ease-in both vt-dim;
+}
+
+::view-transition-group(.page-in) {
+  background: var(--paper);
+  animation: 560ms cubic-bezier(0.7, 0, 0.2, 1) both vt-wipe-up;
+}
+
+::view-transition-new(.page-in) {
+  animation: 600ms cubic-bezier(0.7, 0, 0.2, 1) 300ms both vt-wipe-up;
+}
+
+@keyframes vt-dim {
+  to {
+    opacity: 0.5;
+  }
+}
+
+/* Le rognage part du bas de l'écran, quelle que soit la longueur de la
+   page : d'où la hauteur d'écran, et non un pourcentage. */
+@keyframes vt-wipe-up {
+  from {
+    clip-path: inset(100vh 0 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* --- Flèche « page suivante » : en bas, au centre -------------------- */
+
+/* Elle mène à la page suivante du menu. Le nom de cette page est écrit
+   au-dessus de la flèche. */
+.next-page {
+  position: absolute;
+  bottom: var(--next-bottom);
+  left: 50%;
+  z-index: 30;
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  transform: translateX(-50%);
+}
+
+.next-page-label {
+  color: var(--paper-dim);
+  font-size: 0.8rem;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.next-page-arrow {
+  display: grid;
+  width: 2.6rem;
+  height: 2.6rem;
+  place-items: center;
+  border: 1px solid rgb(242 240 230 / 0.32);
+  border-radius: 0.55rem;
+  background: var(--ink);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.next-page:is(:hover, :focus-visible) .next-page-label {
+  color: var(--paper);
+}
+
+.next-page:is(:hover, :focus-visible) .next-page-arrow {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* La flèche descend doucement, puis revient : une invitation à continuer.
+   Au survol, elle s'arrête en bas. */
+@media (prefers-reduced-motion: no-preference) {
+  .next-page-arrow svg {
+    animation: next-nudge 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  .next-page:is(:hover, :focus-visible) .next-page-arrow svg {
+    animation: none;
+    transform: translateY(3px);
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@keyframes next-nudge {
+  0%,
+  55%,
+  100% {
+    transform: none;
+  }
+
+  75% {
+    transform: translateY(4px);
+  }
+}
+
+/* Là où la hauteur manque, la flèche reste seule, sans le nom : sur la
+   page Projets d'un téléphone, et sur tout écran peu haut. */
+@media (max-aspect-ratio: 1/1) {
+  .page:has(.works) .next-page-label {
+    display: none;
+  }
+}
+
+@media (max-height: 520px) {
+  .next-page-label {
+    display: none;
+  }
+}
+
+/* --- À propos : le portrait en trame de caractères ------------------- */
+
+/* Il occupe le vide entre le texte et le parcours, juste à gauche de la
+   colonne de droite. Ses bords gauche et droit, et le bas, se fondent dans
+   le noir. Il passe derrière le texte, qu'il peut frôler sur un écran plus
+   étroit. */
+.about-art {
+  /* La largeur suit celle de l'écran plus vite que lui : le vide central
+     rétrécit vite sur un écran d'ordinateur portable. */
+  --art-w: min(37.5vw - 183px, 66dvh);
+
+  position: absolute;
+  top: 50dvh;
+  left: calc(
+    var(--pad) + 0.6 * (100% - 2 * var(--pad) - var(--about-gap)) +
+      var(--about-gap) - 0.95 * var(--art-w)
+  );
+  z-index: -1;
+  width: var(--art-w);
+  aspect-ratio: 3 / 4;
+  pointer-events: none;
+  transform: translateY(-47%);
+  mask-image:
+    linear-gradient(to right, transparent, #000 24%, #000 76%, transparent),
+    linear-gradient(#000 66%, transparent 96%);
+  mask-composite: intersect;
+}
+
+/* Une seule colonne : le portrait se range sous le nom, en carré. */
+@media (max-width: 900px) {
+  /* Le texte occupe toute la largeur, avec la même marge des deux côtés,
+     et ses lignes sont justifiées. Les coupures de mots évitent les grands
+     blancs entre les mots sur une colonne aussi étroite. */
+  .about-text {
+    max-width: none;
+    margin-left: 0;
+  }
+
+  .about-text > p {
+    text-align: justify;
+    hyphens: auto;
+  }
+
+  .about-art {
+    position: static;
+    width: 100%;
+    max-width: 26rem;
+    margin: 1.2rem auto 0;
+    aspect-ratio: 1;
+    transform: none;
+  }
+}
+
+/* --- Accueil : un baobab en trame de caractères de chaque côté -------- */
+
+.hero-tree {
+  /* De combien chaque arbre se rapproche du centre. */
+  --tree-in: 3.5vw;
+
+  position: absolute;
+  bottom: 0;
+  /* Aussi grand que possible, sans dépasser la place libre à côté des
+     deux mots (leur largeur vaut environ 3,2 fois leur hauteur). */
+  width: min(
+    (100vw - 3.2 * var(--word)) / 2 - var(--tree-in),
+    61.5dvh
+  );
+  aspect-ratio: 682 / 953;
+  pointer-events: none;
+}
+
+/* Le fondu autour de l'arbre est dessiné dans l'image elle-même : les
+   signes se raréfient en s'éloignant du tronc, sans bord visible. */
+.hero-tree-left {
+  left: var(--tree-in);
+}
+
+.hero-tree-right {
+  right: var(--tree-in);
+}
+
+/* Écran plus haut que large : pas de place sur les côtés. Il reste un seul
+   baobab, en fond derrière le texte. */
+@media (max-aspect-ratio: 1/1) {
+  .hero-tree-left {
+    display: none;
+  }
+
+  .hero-tree-right {
+    right: auto;
+    left: 50%;
+    width: min(112%, 64vh);
+    height: auto;
+    opacity: 0.4;
+    transform: translateX(-50%);
+  }
+}
